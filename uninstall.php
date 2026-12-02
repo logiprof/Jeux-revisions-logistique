@@ -8,6 +8,7 @@ if ( '1' !== get_option( 'jdr_effacer_donnees', '0' ) ) { return; }
 global $wpdb;
 foreach ( (array) glob( __DIR__ . '/jeux/*/jeu.json' ) as $f ) {
 	$slug = basename( dirname( $f ) );
+	delete_option( 'jrl_q_' . $slug ); /* questions modifiées dans l'administration */
 	foreach ( array( 'jdr_progression', 'jdr_historique', 'jdr_sessions' ) as $t ) {
 		$t = $wpdb->prefix . $t;
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) === $t ) { $wpdb->delete( $t, array( 'jeu' => $slug ) ); }

@@ -38,11 +38,12 @@
  * 1.9.0 : italien (langue="it", ?lang=it, index.it.html, clé i18n 'it') à côté du français et de l’allemand.
  * 1.10.0 : mode visiteur (filtre jdr_visiteurs( $id ), réglable jeu par jeu) : sans compte, le jeu s'ouvre quand même (JDR_CFG.guest), la progression
  *          reste dans le navigateur ; ni enregistrement en base, ni bilan, ni classement.
+ * 1.11.0 : filtre jdr_page_jeu( $html, $id, $langue ) sur la page du jeu servie par le site (questions modifiées ou désactivées dans l'administration).
  * 1.7.3 : aucun e-mail. Le bilan de chaque session est seulement enregistré dans la base (espace de l'élève, suivi du
  *         formateur) ; l'envoi du bilan par e-mail et son réglage sont supprimés. Seule l'extension de gestion écrit aux élèves.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-$GLOBALS['jdr_engines']['1.10.0'] = dirname( __DIR__ );
+$GLOBALS['jdr_engines']['1.11.0'] = dirname( __DIR__ );
 if ( ! function_exists( 'jdr_engine_pick' ) ) {
 	function jdr_engine_pick() {
 		if ( function_exists( 'jdr_boot' ) ) { return; } /* un moteur 1.1.0 ou plus ancien est déjà chargé */
@@ -54,9 +55,9 @@ if ( ! function_exists( 'jdr_engine_pick' ) ) {
 	}
 	add_action( 'plugins_loaded', 'jdr_engine_pick', 1 );
 }
-if ( ! function_exists( 'jdr_engine_1_8_0' ) && ! function_exists( 'jdr_engine_1_8_1' ) && ! function_exists( 'jdr_engine_1_8_2' ) && ! function_exists( 'jdr_engine_1_8_3' ) && ! function_exists( 'jdr_engine_1_8_4' ) && ! function_exists( 'jdr_engine_1_8_5' ) && ! function_exists( 'jdr_engine_1_9_0' ) && ! function_exists( 'jdr_engine_1_10_0' ) ) {
-	function jdr_engine_1_10_0( $dir ) {
-		define( 'JDR_ENGINE_VERSION', '1.10.0' );
+if ( ! function_exists( 'jdr_engine_1_8_0' ) && ! function_exists( 'jdr_engine_1_8_1' ) && ! function_exists( 'jdr_engine_1_8_2' ) && ! function_exists( 'jdr_engine_1_8_3' ) && ! function_exists( 'jdr_engine_1_8_4' ) && ! function_exists( 'jdr_engine_1_8_5' ) && ! function_exists( 'jdr_engine_1_9_0' ) && ! function_exists( 'jdr_engine_1_10_0' ) && ! function_exists( 'jdr_engine_1_11_0' ) ) {
+	function jdr_engine_1_11_0( $dir ) {
+		define( 'JDR_ENGINE_VERSION', '1.11.0' );
 		define( 'JDR_ENGINE_URL', trailingslashit( plugin_dir_url( $dir . '/catalogue' ) ) );
 		define( 'JDR_DB_VERSION', '3' );
 
@@ -275,6 +276,7 @@ if ( ! function_exists( 'jdr_engine_1_8_0' ) && ! function_exists( 'jdr_engine_1
 			$cfg = jdr_cfg( $id ); $ref = wp_get_referer(); $cfg['back'] = $ref ? $ref : home_url( '/' ); if ( ! empty( $cfg['guest'] ) ) { $cfg['login'] = jdr_login_url( $cfg['back'] ); } /* visiteur : après connexion, retour à la page des jeux */
 			$inject = '<base href="' . esc_url( $base ) . '"><script>window.JDR_CFG=' . wp_json_encode( $cfg ) . ';</script>';
 			$html = preg_replace( '/<head>/i', '<head>' . $inject, $html, 1 );
+			$html = (string) apply_filters( 'jdr_page_jeu', $html, $id, in_array( $lg, array( 'de', 'it' ), true ) ? $lg : 'fr' ); /* 1.11.0 : questions modifiées dans l'administration */
 			nocache_headers(); header( 'Content-Type: text/html; charset=utf-8' ); header( 'X-Robots-Tag: noindex, nofollow' ); header( 'X-Frame-Options: SAMEORIGIN' );
 			echo $html; exit; // phpcs:ignore WordPress.Security.EscapeOutput -- page du jeu fournie par l'extension
 		}

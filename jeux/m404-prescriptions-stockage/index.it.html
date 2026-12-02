@@ -373,7 +373,7 @@ const WPC=(()=>{try{const q=new URLSearchParams(location.search);let c=window.JD
 /* Utilisateur connecté au site : son compte remplace le pseudo et le code de sauvegarde. */
 const WPU=WPC&&WPC.loggedIn&&WPC.user&&WPC.user.id?{id:String(WPC.user.id),name:String(WPC.user.name||"Partecipante"),first:String(WPC.user.prenom||WPC.user.name||"").trim()}:null;
 const KEY=META.key+(WPU?"-u"+WPU.id:"");
-OBJ.forEach((o,oi)=>o.ch.forEach((c,ci)=>c.id=oi+"-"+ci));
+OBJ.forEach((o,oi)=>o.ch.forEach((c,ci)=>{if(c.id==null)c.id=oi+"-"+ci}));/* id déjà posé si des questions ont été modifiées ou désactivées dans l’administration */
 const IMGS=META.imgs||{};
 const KIND={pickimg:"Scegliere l’immagine",qcm:"Scelta multipla",odd:"Intruso",case:"Caso pratico",fill:"Testo da completare",tf:"Vero o falso",match:"Abbinare",sort:"Classificare",order:"Mettere in ordine",multi:"Più risposte",num:"Risposta numerica"};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
